@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../common/css/reset.css">
+  <link rel="stylesheet" href="../../common/css/base.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <title>Document</title>
+</head>
+<body>
+  <div class="wrapper" id="wrapper">
+    <button type="button" class="btn search-btn" id="pokemon_search">ポケモンを探す</button>
+  </div>
+  <script src="../../common/js/jquery.js"></script>
+  <script>
+    $(function(){
+      $(document).on('click', '.btn.search-btn', function() {
+        $(this).remove();
+        const pokemondate = Math.floor(Math.random() * 151) + 1;
+        const pokemonUrl = 'https://pokeapi.co/api/v2/pokemon/' + pokemondate;
+        $.ajax({
+          url: pokemonUrl,
+          method: 'GET',
+          dataType: 'json'
+        })
+        .done(function(res) {
+          const pokemonimg = res.sprites.front_default;
+          $.ajax({
+            url: res.species.url,
+            method: 'GET',
+            dataType: 'json'
+          })
+          .done(function(speciesDate){
+            const pokemonName = speciesDate.names.find(item => item.language.name === 'ja').name;
+            let encountHtml = `
+            <p class="name">${pokemonName}</p>
+            <div>
+              <img class="img" src="${pokemonimg}" alt="${pokemonName}">
+            </div>
+            <div>
+              <button class="btn" id="catch">捕まえる</button>
+              <button class="btn" data-js="reset">逃げる</button>
+            </div>`;
+            $('.wrapper').prepend(encountHtml);
+          });
+        });
+      $(document).on('click', '#catch', function(){
+        const Success = Math.random() < 0.5;
+        
+        if(Success){
+          const itemurl = 'https://pokeapi.co/api/v2/item/4';
+          $.ajax({
+            url: itemurl,
+            method: 'GET'
+          })
+          .done(function(itemRes) {
+            $('.wrapper').empty();
+            const ballimg = itemRes.sprites.default;
+            let doneHtml = `
+            <p class="name">ゲットしました</p>
+            <div>
+              <img class="img" src="${ballimg}" alt="モンスターボール">
+            </div>
+            <button class="btn" data-js="reset">戻る</button>
+            `;
+            $('.wrapper').prepend(doneHtml);
+          });
+        } else {
+          $('.wrapper').empty();
+
+          let failHtml = `
+          <p class="text">逃げられてしまった...</p>
+          <button class="btn" data-js="reset">戻る</button>
+          `;
+          $('.wrapper').prepend(failHtml);
+        }
+      });
+      $(document).on('click', '[data-js="reset"]', function() {
+        $('.wrapper').empty();
+        let searchBtn = '<button type="button" class="btn search-btn" id="pokemon_search">ポケモンを探す</button>'
+        $('.wrapper').prepend(searchBtn);
+      });
+    });
+  })
+    
+  
+    // 回答はここに書いてね
+  </script>
+</body>
+</html>
